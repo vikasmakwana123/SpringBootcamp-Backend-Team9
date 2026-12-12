@@ -10,6 +10,14 @@ public record RegisterRequest(
         @NotBlank @Size(max = 120) String fullName,
         @NotBlank @Email @Size(max = 320) String email,
         @NotBlank @Size(min = 8, max = 72) String password,
-        @NotNull UserRole role
+        @NotNull UserRole role,
+        @Size(max = 40) String rollNumber,
+        @Size(max = 80) String branch,
+        Double cgpa,
+        Integer backlogs,
+        Integer gradYear
 ) {
+    public RegisterRequest(String fullName, String email, String password, UserRole role) {
+        this(fullName, email, password, role, null, null, null, null, null);
+    }
 }
