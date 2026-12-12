@@ -7,6 +7,7 @@ import com.vikasmakwana.studentplacementportal.auth.entity.UserAccount;
 import com.vikasmakwana.studentplacementportal.auth.entity.UserRole;
 import com.vikasmakwana.studentplacementportal.auth.repository.UserAccountRepository;
 import com.vikasmakwana.studentplacementportal.exception.AdminRegistrationNotAllowedException;
+import com.vikasmakwana.studentplacementportal.exception.AccountDisabledException;
 import com.vikasmakwana.studentplacementportal.exception.EmailAlreadyRegisteredException;
 import com.vikasmakwana.studentplacementportal.exception.InvalidCredentialsException;
 import com.vikasmakwana.studentplacementportal.exception.InvalidPasswordException;
@@ -66,6 +67,9 @@ public class AuthService {
         String email = normalizeEmail(request.email());
         UserAccount account = userAccountRepository.findByEmail(email)
                 .orElseThrow(InvalidCredentialsException::new);
+        if (!account.isEnabled()) {
+            throw new AccountDisabledException();
+        }
         if (!passwordEncoder.matches(request.password(), account.getPasswordHash())) {
             throw new InvalidCredentialsException();
         }

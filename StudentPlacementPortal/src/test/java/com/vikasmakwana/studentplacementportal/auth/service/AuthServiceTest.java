@@ -6,6 +6,7 @@ import com.vikasmakwana.studentplacementportal.auth.entity.UserAccount;
 import com.vikasmakwana.studentplacementportal.auth.entity.UserRole;
 import com.vikasmakwana.studentplacementportal.auth.repository.UserAccountRepository;
 import com.vikasmakwana.studentplacementportal.exception.AdminRegistrationNotAllowedException;
+import com.vikasmakwana.studentplacementportal.exception.AccountDisabledException;
 import com.vikasmakwana.studentplacementportal.exception.EmailAlreadyRegisteredException;
 import com.vikasmakwana.studentplacementportal.exception.InvalidCredentialsException;
 import com.vikasmakwana.studentplacementportal.exception.InvalidPasswordException;
@@ -94,5 +95,16 @@ class AuthServiceTest {
 
         assertThrows(InvalidCredentialsException.class, () -> authService.login(
                 new LoginRequest("student@example.com", "wrong-password")));
+    }
+
+    @Test
+    void loginRejectsDisabledAccountsBeforeCheckingPassword() {
+        UserAccount account = new UserAccount("Student", "student@example.com", "stored-hash", UserRole.STUDENT);
+        account.setEnabled(false);
+        when(userAccountRepository.findByEmail("student@example.com")).thenReturn(Optional.of(account));
+
+        assertThrows(AccountDisabledException.class, () -> authService.login(
+                new LoginRequest("student@example.com", "correct-password")));
+        verify(passwordEncoder, never()).matches(any(), any());
     }
 }

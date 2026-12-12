@@ -1,5 +1,6 @@
 package com.vikasmakwana.studentplacementportal.auth.entity;
 
+import com.vikasmakwana.studentplacementportal.admin.entity.ApprovalStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -34,6 +35,16 @@ public class UserAccount {
     @Column(nullable = false, length = 20)
     private UserRole role;
 
+    @Column(nullable = false)
+    private boolean enabled = true;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "approval_status", length = 20)
+    private ApprovalStatus approvalStatus;
+
+    @Column(name = "approval_reason", length = 255)
+    private String approvalReason;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -45,6 +56,9 @@ public class UserAccount {
         this.email = email;
         this.passwordHash = passwordHash;
         this.role = role;
+        if (role == UserRole.COMPANY) {
+            this.approvalStatus = ApprovalStatus.PENDING;
+        }
     }
 
     @PrePersist
@@ -72,5 +86,35 @@ public class UserAccount {
 
     public UserRole getRole() {
         return role;
+    }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public ApprovalStatus getApprovalStatus() {
+        return approvalStatus;
+    }
+
+    public String getApprovalReason() {
+        return approvalReason;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public void approveCompany() {
+        approvalStatus = ApprovalStatus.APPROVED;
+        approvalReason = null;
+    }
+
+    public void rejectCompany(String reason) {
+        approvalStatus = ApprovalStatus.REJECTED;
+        approvalReason = reason;
+    }
+
+    public void setEnabled(boolean enabled) {
+        this.enabled = enabled;
     }
 }

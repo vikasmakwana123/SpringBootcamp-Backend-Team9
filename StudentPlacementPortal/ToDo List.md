@@ -510,6 +510,15 @@ Other response DTO fields required by the specification:
 
 ## 9. Admin features
 
+- Current implementation covers company account listing/approval/rejection and
+  student account listing/detail/enable-disable. These routes currently return
+  UUID account IDs and the account's `fullName`/email; richer company and
+  student profile fields are pending their domain models. Configure
+  `ADMIN_EMAIL` and `ADMIN_PASSWORD` to bootstrap the first admin account.
+- [x] Add admin-only company approval/rejection and student enable/disable
+      routes; enforce disabled-account blocking for login and existing JWTs.
+- [x] Bootstrap the first admin from environment configuration without
+      allowing public admin registration.
 - [ ] Implement company approval and administration workflows.
 - [ ] Implement student management operations permitted to administrators.
 - [ ] Implement administrative statistics and summary endpoints.

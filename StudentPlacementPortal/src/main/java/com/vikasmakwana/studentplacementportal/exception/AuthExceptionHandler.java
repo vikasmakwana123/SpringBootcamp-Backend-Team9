@@ -21,6 +21,11 @@ public class AuthExceptionHandler {
         return error(HttpStatus.UNAUTHORIZED, "Invalid email or password.");
     }
 
+    @ExceptionHandler(AccountDisabledException.class)
+    ResponseEntity<ApiError> handleAccountDisabled() {
+        return error(HttpStatus.FORBIDDEN, "Account disabled.");
+    }
+
     @ExceptionHandler(AdminRegistrationNotAllowedException.class)
     ResponseEntity<ApiError> handleAdminRegistrationNotAllowed() {
         return error(HttpStatus.FORBIDDEN, "Admin accounts cannot be created through public registration.");
